@@ -22,7 +22,7 @@ We will do one stage at a time, explain and test the work, update this README, t
 
 1. [x] Set up the local environment, install the course starter, run the app, and push the initial commit.
 2. [x] Getting Started: explore the project folders, placeholder data, and TypeScript types.
-3. [ ] CSS Styling.
+3. [x] CSS Styling.
 4. [ ] Optimizing Fonts and Images.
 5. [ ] Creating Layouts and Pages.
 6. [ ] Navigating Between Pages.
@@ -40,6 +40,8 @@ We will do one stage at a time, explain and test the work, update this README, t
 Stage 1 is complete in commit `4bed49a`. The app has already been scaffolded and run, so Stage 2 built on that setup by exploring the starter structure and data instead of creating the app again.
 
 Stage 2 is complete. No feature code was changed; this stage was about understanding the starter before building on it.
+
+Stage 3 is complete. Tailwind is connected through `app/ui/global.css`, and the stylesheet is imported in the root layout. The existing invoice status component already demonstrates conditional Tailwind classes with `clsx`.
 
 ## Final submission tasks
 
@@ -71,6 +73,10 @@ The assignment page lists the deadline as **December 9 at 11:59 PM**. It says la
 - `app/lib/data.ts` contains database queries and needs `POSTGRES_URL`, which will be configured in a later stage.
 - The root page in `app/page.tsx` is an early landing-page version; later stages add its logo and hero image and build the dashboard pages.
 - Installed the starter dependencies with pnpm and checked the local app at [http://localhost:3000](http://localhost:3000).
+- Stage 3 used Tailwind CSS and global styles from `app/ui/global.css`, imported once in the root layout.
+- Stage 3 verified the project with `pnpm build` and the local development server; the home page returned HTTP 200.
+- Stage 3 learned about conditional Tailwind classes and the difference between global CSS and component-specific utility classes.
+- Stage 3 also established the shared font configuration in `app/ui/fonts.ts`, so components can use Inter and Lusitana consistently.
 - Pushed the initial project to GitHub in commit `4bed49a`.
 - Add short notes here as each stage is completed, including what I learned and any problems I solved.
 

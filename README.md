@@ -16,19 +16,34 @@ Build a simplified financial dashboard using the ACME Next.js project template. 
 
 The assignment also asks us to use the pre-styled components and follow Next.js conventions and patterns.
 
-## Project progress
+## Project stages
 
-- [x] Set up the Next.js dashboard starter and run it locally.
-- [ ] Style the home page and dashboard.
-- [ ] Add fonts and images.
-- [ ] Add dashboard pages and navigation.
-- [ ] Connect the database and load dashboard data.
-- [ ] Add search and pagination.
-- [ ] Add invoice forms and create, edit, and delete actions.
-- [ ] Add error handling and authentication.
-- [ ] Check metadata and prepare the app for deployment.
-- [ ] Test and deploy the app.
-- [ ] Finish the report and record the demo.
+We will do one stage at a time, explain and test the work, update this README, then commit and push before moving to the next stage.
+
+1. [x] Set up the local environment, install the course starter, run the app, and push the initial commit.
+2. [ ] Getting Started: explore the project folders, placeholder data, and TypeScript types.
+3. [ ] CSS Styling.
+4. [ ] Optimizing Fonts and Images.
+5. [ ] Creating Layouts and Pages.
+6. [ ] Navigating Between Pages.
+7. [ ] Setting Up the Database.
+8. [ ] Fetching Data.
+9. [ ] Static and Dynamic Rendering.
+10. [ ] Streaming.
+11. [ ] Adding Search and Pagination.
+12. [ ] Mutating Data.
+13. [ ] Handling Errors.
+14. [ ] Improving Accessibility.
+15. [ ] Adding Authentication.
+16. [ ] Adding Metadata.
+
+Stage 1 is complete in commit `4bed49a`. The app has already been scaffolded and run, so Stage 2 will focus on understanding and checking the starter structure and data rather than creating the app again.
+
+## Final submission tasks
+
+- [ ] Test the completed application.
+- [ ] Deploy the application.
+- [ ] Complete the project report and record the demo video.
 
 ## What to submit
 
@@ -49,7 +64,8 @@ The assignment page lists the deadline as **December 9 at 11:59 PM**. It says la
 
 - The project uses Next.js, React, and TypeScript.
 - The starter includes example pages, UI components, and placeholder data.
-- The local development server was checked at [http://localhost:3000](http://localhost:3000).
+- Installed the starter dependencies with pnpm and checked the local app at [http://localhost:3000](http://localhost:3000).
+- Pushed the initial project to GitHub in commit `4bed49a`.
 - Add short notes here as each stage is completed, including what I learned and any problems I solved.
 
 ## Course links

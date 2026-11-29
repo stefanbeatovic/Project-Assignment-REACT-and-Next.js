@@ -23,7 +23,7 @@ We will do one stage at a time, explain and test the work, update this README, t
 1. [x] Set up the local environment, install the course starter, run the app, and push the initial commit.
 2. [x] Getting Started: explore the project folders, placeholder data, and TypeScript types.
 3. [x] CSS Styling.
-4. [ ] Optimizing Fonts and Images.
+4. [x] Optimizing Fonts and Images.
 5. [ ] Creating Layouts and Pages.
 6. [ ] Navigating Between Pages.
 7. [ ] Setting Up the Database.
@@ -42,6 +42,8 @@ Stage 1 is complete in commit `4bed49a`. The app has already been scaffolded and
 Stage 2 is complete. No feature code was changed; this stage was about understanding the starter before building on it.
 
 Stage 3 is complete. Tailwind is connected through `app/ui/global.css`, and the stylesheet is imported in the root layout. The existing invoice status component already demonstrates conditional Tailwind classes with `clsx`.
+
+Stage 4 is complete. The landing page now displays the provided desktop and mobile dashboard previews with Next.js `Image`, switching between them at the medium breakpoint. The ACME logo is visible in the header. The shared Inter and Lusitana fonts are loaded through `next/font/google` with the Latin subset and required Lusitana weights.
 
 ## Final submission tasks
 
@@ -77,6 +79,8 @@ The assignment page lists the deadline as **December 9 at 11:59 PM**. It says la
 - Stage 3 verified the project with `pnpm build` and the local development server; the home page returned HTTP 200.
 - Stage 3 learned about conditional Tailwind classes and the difference between global CSS and component-specific utility classes.
 - Stage 3 also established the shared font configuration in `app/ui/fonts.ts`, so components can use Inter and Lusitana consistently.
+- Stage 4 used `next/image` to serve responsive desktop/mobile hero images and `next/font/google` to load only the Latin font subset. The provided image dimensions preserve their proportions, and meaningful alt text describes each preview.
+- Stage 4 verified with a production build and a successful local home-page response.
 - Pushed the initial project to GitHub in commit `4bed49a`.
 - Add short notes here as each stage is completed, including what I learned and any problems I solved.
 

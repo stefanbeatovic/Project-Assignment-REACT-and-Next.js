@@ -6,16 +6,20 @@ import { after, before, test } from 'node:test';
 const baseUrl = 'http://localhost:3100';
 const routes = [
   { path: '/', heading: 'Welcome to Acme.' },
-  { path: '/dashboard', heading: 'Dashboard Page', hasSideNav: true },
+  {
+    path: '/dashboard',
+    heading: 'Dashboard Page',
+    activeNavigationHref: '/dashboard',
+  },
   {
     path: '/dashboard/invoices',
     heading: 'Invoices Page',
-    hasSideNav: true,
+    activeNavigationHref: '/dashboard/invoices',
   },
   {
     path: '/dashboard/customers',
     heading: 'Customers Page',
-    hasSideNav: true,
+    activeNavigationHref: '/dashboard/customers',
   },
 ];
 
@@ -67,8 +71,16 @@ for (const route of routes) {
     assert.equal(response.status, 200);
     assert.ok(page.includes(route.heading), `Missing heading: ${route.heading}`);
 
-    if (route.hasSideNav) {
+    if (route.activeNavigationHref) {
       assert.ok(page.includes('Sign Out'), 'Shared dashboard navigation is missing');
+
+      const activeLink = page.match(
+        new RegExp(`<a[^>]*href="${route.activeNavigationHref}"[^>]*>`),
+      );
+      assert.ok(activeLink, 'Active navigation link is missing');
+      assert.ok(activeLink[0].includes('aria-current="page"'));
+      assert.ok(activeLink[0].includes('bg-sky-100'));
+      assert.ok(activeLink[0].includes('text-blue-600'));
     }
   });
 }

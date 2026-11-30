@@ -25,7 +25,7 @@ We will do one stage at a time, explain and test the work, and update this READM
 3. [x] CSS Styling.
 4. [x] Optimizing Fonts and Images.
 5. [x] Creating Layouts and Pages.
-6. [ ] Navigating Between Pages.
+6. [x] Navigating Between Pages.
 7. [ ] Setting Up the Database.
 8. [ ] Fetching Data.
 9. [ ] Static and Dynamic Rendering.
@@ -46,6 +46,8 @@ Stage 3 is complete. Tailwind is connected through `app/ui/global.css`, and the 
 Stage 4 is complete. The landing page now displays the provided desktop and mobile dashboard previews with Next.js `Image`, switching between them at the medium breakpoint. The ACME logo is visible in the header. The shared Inter and Lusitana fonts are loaded through `next/font/google` with the Latin subset and required Lusitana weights.
 
 Stage 5 is complete. The dashboard now has a shared layout with the existing side navigation, plus placeholder pages for the dashboard overview, invoices, and customers. The pages are intentionally simple at this stage; later stages add navigation and real data.
+
+Stage 6 is complete. Dashboard navigation uses Next.js `Link` for client-side page changes. The current section is highlighted with `usePathname`, and the active link is identified with `aria-current`.
 
 ## Final submission tasks
 
@@ -85,6 +87,8 @@ The assignment page lists the deadline as **December 9 at 11:59 PM**. It says la
 - Stage 4 verified with a production build and a successful local home-page response.
 - Stage 5 uses Next.js nested folders to create `/dashboard`, `/dashboard/invoices`, and `/dashboard/customers`. The dashboard layout is shared by all three routes, so the existing side navigation appears consistently.
 - Stage 5 adds route smoke tests with Node's built-in test runner, so no additional test packages are required. All four route checks passed, and `pnpm build` completed successfully.
+- Stage 6 replaced the dashboard navigation's standard anchors with Next.js `Link` components. `usePathname` highlights the active page, and the active link receives `aria-current="page"`.
+- Stage 6 passed the route tests and production build. I also used the local browser to navigate to Invoices and verify that the page heading, active styling, and `aria-current` update correctly.
 - Pushed the initial project to GitHub in commit `4bed49a`.
 - Add short notes here as each stage is completed, including what I learned and any problems I solved.
 

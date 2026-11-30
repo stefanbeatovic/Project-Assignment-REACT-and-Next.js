@@ -18,13 +18,13 @@ The assignment also asks us to use the pre-styled components and follow Next.js 
 
 ## Project stages
 
-We will do one stage at a time, explain and test the work, update this README, then commit and push before moving to the next stage.
+We will do one stage at a time, explain and test the work, and update this README. Changes will be committed and pushed when requested.
 
 1. [x] Set up the local environment, install the course starter, run the app, and push the initial commit.
 2. [x] Getting Started: explore the project folders, placeholder data, and TypeScript types.
 3. [x] CSS Styling.
 4. [x] Optimizing Fonts and Images.
-5. [ ] Creating Layouts and Pages.
+5. [x] Creating Layouts and Pages.
 6. [ ] Navigating Between Pages.
 7. [ ] Setting Up the Database.
 8. [ ] Fetching Data.
@@ -44,6 +44,8 @@ Stage 2 is complete. No feature code was changed; this stage was about understan
 Stage 3 is complete. Tailwind is connected through `app/ui/global.css`, and the stylesheet is imported in the root layout. The existing invoice status component already demonstrates conditional Tailwind classes with `clsx`.
 
 Stage 4 is complete. The landing page now displays the provided desktop and mobile dashboard previews with Next.js `Image`, switching between them at the medium breakpoint. The ACME logo is visible in the header. The shared Inter and Lusitana fonts are loaded through `next/font/google` with the Latin subset and required Lusitana weights.
+
+Stage 5 is complete. The dashboard now has a shared layout with the existing side navigation, plus placeholder pages for the dashboard overview, invoices, and customers. The pages are intentionally simple at this stage; later stages add navigation and real data.
 
 ## Final submission tasks
 
@@ -81,6 +83,8 @@ The assignment page lists the deadline as **December 9 at 11:59 PM**. It says la
 - Stage 3 also established the shared font configuration in `app/ui/fonts.ts`, so components can use Inter and Lusitana consistently.
 - Stage 4 used `next/image` to serve responsive desktop/mobile hero images and `next/font/google` to load only the Latin font subset. The provided image dimensions preserve their proportions, and meaningful alt text describes each preview.
 - Stage 4 verified with a production build and a successful local home-page response.
+- Stage 5 uses Next.js nested folders to create `/dashboard`, `/dashboard/invoices`, and `/dashboard/customers`. The dashboard layout is shared by all three routes, so the existing side navigation appears consistently.
+- Stage 5 adds route smoke tests with Node's built-in test runner, so no additional test packages are required. All four route checks passed, and `pnpm build` completed successfully.
 - Pushed the initial project to GitHub in commit `4bed49a`.
 - Add short notes here as each stage is completed, including what I learned and any problems I solved.
 

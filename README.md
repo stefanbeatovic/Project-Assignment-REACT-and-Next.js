@@ -111,3 +111,7 @@ The assignment page lists the deadline as **December 9 at 11:59 PM**. It says la
 
 - [React Foundations](https://nextjs.org/learn/react-foundations)
 - [Next.js Dashboard App](https://nextjs.org/learn/dashboard-app)
+
+## AI assistance disclaimer
+
+The student is the main author of this assignment and made the final decisions about the code and content. AI assistance was used to help understand the requirements, review the implementation, troubleshoot deployment, and improve the documentation. AI also helped with writing down what was done and kept track of the project stages, what was later used for the report writing.

@@ -34,6 +34,15 @@ const routes = [
     activeNavigationHref: '/dashboard/invoices',
   },
   {
+    path: '/dashboard/invoices/create',
+    heading: 'Create Invoice',
+    expectedContent: [
+      'Choose customer',
+      'Enter USD amount',
+      'Set the invoice status',
+    ],
+  },
+  {
     path: '/dashboard/customers',
     heading: 'Customers Page',
     activeNavigationHref: '/dashboard/customers',
@@ -110,6 +119,34 @@ for (const route of routes) {
     }
   });
 }
+
+test('existing invoices link to pre-populated edit forms', async () => {
+  const invoicesResponse = await fetch(`${baseUrl}/dashboard/invoices`);
+  const invoicesPage = await invoicesResponse.text();
+  const editLink = invoicesPage.match(
+    /href="(\/dashboard\/invoices\/[0-9a-f-]+\/edit)"/i,
+  );
+
+  assert.equal(invoicesResponse.status, 200);
+  assert.ok(editLink, 'Invoice table should contain an edit link');
+
+  const editResponse = await fetch(`${baseUrl}${editLink[1]}`);
+  const editPage = await editResponse.text();
+
+  assert.equal(editResponse.status, 200);
+  assert.ok(editPage.includes('Edit Invoice'));
+  assert.ok(editPage.includes('Choose customer'));
+  assert.ok(editPage.includes('name="customerId"'));
+  assert.ok(editPage.includes('name="amount"'));
+});
+
+test('a missing invoice edit route returns 404', async () => {
+  const response = await fetch(
+    `${baseUrl}/dashboard/invoices/00000000-0000-4000-8000-000000000000/edit`,
+  );
+
+  assert.equal(response.status, 404);
+});
 
 test('invoice search filters rows and keeps the query in the search field', async () => {
   const response = await fetch(

@@ -9,7 +9,7 @@ Build a simplified financial dashboard using the ACME Next.js project template. 
 - [ ] A public home page.
 - [ ] A login page.
 - [ ] Dashboard pages protected by authentication.
-- [ ] The ability to add, edit, and delete invoices.
+- [x] The ability to add, edit, and delete invoices.
 - [ ] A database connected to the application.
 - [ ] Application logic and data so the demo website works, not just a static design.
 - [ ] A deployed website that is ready to share.
@@ -31,7 +31,7 @@ We will do one stage at a time, explain and test the work, and update this READM
 9. [x] Static and Dynamic Rendering.
 10. [x] Streaming.
 11. [x] Adding Search and Pagination.
-12. [ ] Mutating Data.
+12. [x] Mutating Data.
 13. [ ] Handling Errors.
 14. [ ] Improving Accessibility.
 15. [ ] Adding Authentication.
@@ -58,6 +58,8 @@ Stage 9 is complete. The dashboard uses Next.js `connection()` so its database-b
 Stage 10 is complete. The dashboard overview now streams its cards, revenue chart, and latest invoices behind separate Suspense boundaries with matching skeletons. The overview's route-group loading page is isolated from the invoices and customers pages. All four route tests and the production build passed, and a live stream check confirmed the skeleton appears before the delayed revenue data.
 
 Stage 11 is complete. The invoices page now reads search and page values from URL search parameters, filters invoice rows through the existing PostgreSQL query, and paginates six results at a time. Search updates are debounced and reset pagination to page 1; pagination links preserve the search query. The invoice table streams behind its existing skeleton, and route tests cover filtering and query-preserving page links.
+
+Stage 12 is complete. Invoice creation, editing, and deletion now use React Server Actions with Zod validation and parameterized PostgreSQL queries. The create and edit routes reuse the existing forms and breadcrumbs; successful mutations refresh the invoice list and dashboard overview, and missing edit/delete records are surfaced explicitly. A temporary invoice was created, edited, and deleted in the browser to verify the full flow, then removed from the database.
 
 ## Final submission tasks
 
@@ -104,6 +106,7 @@ The assignment page lists the deadline as **December 9 at 11:59 PM**. It says la
 - Stage 9 uses Next.js `connection()` to opt the dashboard out of build-time prerendering, so its PostgreSQL queries run for each request. The revenue query has an intentional three-second development-only delay with console messages to demonstrate how a slow request blocks the page; production is not delayed. The production build marks `/dashboard` as dynamically rendered.
 - Stage 10 streams the dashboard overview using component-level Suspense fallbacks for its cards, revenue chart, and latest invoices. The page-level `loading.tsx` and dashboard page live in a route group so invoices and customers don't inherit the dashboard loading skeleton. All four route tests and the production build passed; the live stream check confirmed the fallback appears before the slow revenue request completes.
 - Stage 11 uses URL search parameters to keep invoice search and pagination shareable and bookmarkable. The client search input uses Next.js navigation hooks and a 300 ms debounce, while the server page reads the search parameters and calls the existing filtered-invoice and page-count database queries. The table remains a server component and streams behind `InvoicesTableSkeleton`. Tests cover the invoices page, query filtering, and pagination links retaining the active search query.
+- Stage 12 uses Server Actions to create, update, and delete invoices in PostgreSQL. Zod validates customer IDs, statuses, and amounts; amounts are stored in cents, and parameterized queries avoid building SQL from user input. Successful writes revalidate the invoice list and dashboard totals/latest invoices; the existing forms and breadcrumb components are reused. The route tests verify the create form and that existing invoices open pre-populated edit forms, while a missing invoice route returns 404. A browser check exercised the complete create/edit/delete flow with a temporary invoice and confirmed it was removed afterward.
 - Pushed the initial project to GitHub in commit `4bed49a`.
 - Add short notes here as each stage is completed, including what I learned and any problems I solved.
 

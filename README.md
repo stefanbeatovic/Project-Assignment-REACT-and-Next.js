@@ -27,7 +27,7 @@ We will do one stage at a time, explain and test the work, and update this READM
 5. [x] Creating Layouts and Pages.
 6. [x] Navigating Between Pages.
 7. [x] Setting Up the Database.
-8. [ ] Fetching Data.
+8. [x] Fetching Data.
 9. [ ] Static and Dynamic Rendering.
 10. [ ] Streaming.
 11. [ ] Adding Search and Pagination.
@@ -50,6 +50,8 @@ Stage 5 is complete. The dashboard now has a shared layout with the existing sid
 Stage 6 is complete. Dashboard navigation uses Next.js `Link` for client-side page changes. The current section is highlighted with `usePathname`, and the active link is identified with `aria-current`.
 
 Stage 7 is complete. A Supabase PostgreSQL project is connected through the local `POSTGRES_URL` environment variable. The sample users, customers, invoices, and revenue were seeded and verified. The one-time seed route was removed after setup.
+
+Stage 8 is complete. The dashboard overview now fetches revenue, the five latest invoices, and summary-card totals from PostgreSQL using server components. The existing card query runs its three SQL statements in parallel with `Promise.all`. All four route smoke tests and the production build passed.
 
 ## Final submission tasks
 
@@ -78,7 +80,7 @@ The assignment page lists the deadline as **December 9 at 11:59 PM**. It says la
 - The starter includes example pages, UI components, and placeholder data.
 - `app/` contains the routes and root layout; `app/ui/` contains reusable screen components; `app/lib/` contains data, types, and helper functions.
 - `app/lib/placeholder-data.ts` contains sample users, customers, invoices, and revenue. `app/lib/definitions.ts` describes their TypeScript shapes.
-- `app/lib/data.ts` contains database queries and needs `POSTGRES_URL`, which will be configured in a later stage.
+- `app/lib/data.ts` contains database queries and uses `POSTGRES_URL`, configured locally in the ignored `.env.local` file during Stage 7.
 - The root page in `app/page.tsx` is an early landing-page version; later stages add its logo and hero image and build the dashboard pages.
 - Installed the starter dependencies with pnpm and checked the local app at [http://localhost:3000](http://localhost:3000).
 - Stage 3 used Tailwind CSS and global styles from `app/ui/global.css`, imported once in the root layout.
@@ -92,6 +94,7 @@ The assignment page lists the deadline as **December 9 at 11:59 PM**. It says la
 - Stage 6 replaced the dashboard navigation's standard anchors with Next.js `Link` components. `usePathname` highlights the active page, and the active link receives `aria-current="page"`.
 - Stage 6 passed the route tests and production build. I also used the local browser to navigate to Invoices and verify that the page heading, active styling, and `aria-current` update correctly.
 - Stage 7 connected the app to Supabase-hosted PostgreSQL using `POSTGRES_URL` in the ignored local `.env.local` file. The database connection test passed; seeding created 1 user, 6 customers, 13 invoices, and 12 revenue rows. Automatic Data API exposure for new tables was disabled before seeding, and the seed route was removed after its one-time use.
+- Stage 8 uses async server components to fetch the dashboard's revenue chart, latest five invoices, and four summary cards from PostgreSQL. SQL aggregation keeps the card queries focused, and `Promise.all` runs those independent card queries in parallel. The route smoke test checks that the overview content and five invoice images render; all four route tests and the production build passed.
 - Pushed the initial project to GitHub in commit `4bed49a`.
 - Add short notes here as each stage is completed, including what I learned and any problems I solved.
 

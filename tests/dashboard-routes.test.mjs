@@ -8,7 +8,17 @@ const routes = [
   { path: '/', heading: 'Welcome to Acme.' },
   {
     path: '/dashboard',
-    heading: 'Dashboard Page',
+    heading: 'Dashboard',
+    expectedContent: [
+      'Collected',
+      'Pending',
+      'Total Invoices',
+      'Total Customers',
+      'Recent Revenue',
+      'Latest Invoices',
+      'Last 12 months',
+    ],
+    expectedInvoiceImages: 5,
     activeNavigationHref: '/dashboard',
   },
   {
@@ -70,6 +80,15 @@ for (const route of routes) {
 
     assert.equal(response.status, 200);
     assert.ok(page.includes(route.heading), `Missing heading: ${route.heading}`);
+
+    for (const content of route.expectedContent ?? []) {
+      assert.ok(page.includes(content), `Missing dashboard content: ${content}`);
+    }
+
+    if (route.expectedInvoiceImages !== undefined) {
+      const invoiceImages = page.match(/<img\b[^>]*alt="[^"]*profile picture"/g) ?? [];
+      assert.equal(invoiceImages.length, route.expectedInvoiceImages);
+    }
 
     if (route.activeNavigationHref) {
       assert.ok(page.includes('Sign Out'), 'Shared dashboard navigation is missing');

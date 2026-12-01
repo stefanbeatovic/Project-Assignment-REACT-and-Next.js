@@ -29,7 +29,7 @@ We will do one stage at a time, explain and test the work, and update this READM
 7. [x] Setting Up the Database.
 8. [x] Fetching Data.
 9. [x] Static and Dynamic Rendering.
-10. [ ] Streaming.
+10. [x] Streaming.
 11. [ ] Adding Search and Pagination.
 12. [ ] Mutating Data.
 13. [ ] Handling Errors.
@@ -54,6 +54,8 @@ Stage 7 is complete. A Supabase PostgreSQL project is connected through the loca
 Stage 8 is complete. The dashboard overview now fetches revenue, the five latest invoices, and summary-card totals from PostgreSQL using server components. The existing card query runs its three SQL statements in parallel with `Promise.all`. All four route smoke tests and the production build passed.
 
 Stage 9 is complete. The dashboard uses Next.js `connection()` so its database-backed content is rendered at request time instead of being fixed at build time. A three-second revenue delay and log messages run only in development to demonstrate how a slow request blocks the page.
+
+Stage 10 is complete. The dashboard overview now streams its cards, revenue chart, and latest invoices behind separate Suspense boundaries with matching skeletons. The overview's route-group loading page is isolated from the invoices and customers pages. All four route tests and the production build passed, and a live stream check confirmed the skeleton appears before the delayed revenue data.
 
 ## Final submission tasks
 
@@ -98,6 +100,7 @@ The assignment page lists the deadline as **December 9 at 11:59 PM**. It says la
 - Stage 7 connected the app to Supabase-hosted PostgreSQL using `POSTGRES_URL` in the ignored local `.env.local` file. The database connection test passed; seeding created 1 user, 6 customers, 13 invoices, and 12 revenue rows. Automatic Data API exposure for new tables was disabled before seeding, and the seed route was removed after its one-time use.
 - Stage 8 uses async server components to fetch the dashboard's revenue chart, latest five invoices, and four summary cards from PostgreSQL. SQL aggregation keeps the card queries focused, and `Promise.all` runs those independent card queries in parallel. The route smoke test checks that the overview content and five invoice images render; all four route tests and the production build passed.
 - Stage 9 uses Next.js `connection()` to opt the dashboard out of build-time prerendering, so its PostgreSQL queries run for each request. The revenue query has an intentional three-second development-only delay with console messages to demonstrate how a slow request blocks the page; production is not delayed. The production build marks `/dashboard` as dynamically rendered.
+- Stage 10 streams the dashboard overview using component-level Suspense fallbacks for its cards, revenue chart, and latest invoices. The page-level `loading.tsx` and dashboard page live in a route group so invoices and customers don't inherit the dashboard loading skeleton. All four route tests and the production build passed; the live stream check confirmed the fallback appears before the slow revenue request completes.
 - Pushed the initial project to GitHub in commit `4bed49a`.
 - Add short notes here as each stage is completed, including what I learned and any problems I solved.
 

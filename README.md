@@ -30,7 +30,7 @@ We will do one stage at a time, explain and test the work, and update this READM
 8. [x] Fetching Data.
 9. [x] Static and Dynamic Rendering.
 10. [x] Streaming.
-11. [ ] Adding Search and Pagination.
+11. [x] Adding Search and Pagination.
 12. [ ] Mutating Data.
 13. [ ] Handling Errors.
 14. [ ] Improving Accessibility.
@@ -56,6 +56,8 @@ Stage 8 is complete. The dashboard overview now fetches revenue, the five latest
 Stage 9 is complete. The dashboard uses Next.js `connection()` so its database-backed content is rendered at request time instead of being fixed at build time. A three-second revenue delay and log messages run only in development to demonstrate how a slow request blocks the page.
 
 Stage 10 is complete. The dashboard overview now streams its cards, revenue chart, and latest invoices behind separate Suspense boundaries with matching skeletons. The overview's route-group loading page is isolated from the invoices and customers pages. All four route tests and the production build passed, and a live stream check confirmed the skeleton appears before the delayed revenue data.
+
+Stage 11 is complete. The invoices page now reads search and page values from URL search parameters, filters invoice rows through the existing PostgreSQL query, and paginates six results at a time. Search updates are debounced and reset pagination to page 1; pagination links preserve the search query. The invoice table streams behind its existing skeleton, and route tests cover filtering and query-preserving page links.
 
 ## Final submission tasks
 
@@ -101,6 +103,7 @@ The assignment page lists the deadline as **December 9 at 11:59 PM**. It says la
 - Stage 8 uses async server components to fetch the dashboard's revenue chart, latest five invoices, and four summary cards from PostgreSQL. SQL aggregation keeps the card queries focused, and `Promise.all` runs those independent card queries in parallel. The route smoke test checks that the overview content and five invoice images render; all four route tests and the production build passed.
 - Stage 9 uses Next.js `connection()` to opt the dashboard out of build-time prerendering, so its PostgreSQL queries run for each request. The revenue query has an intentional three-second development-only delay with console messages to demonstrate how a slow request blocks the page; production is not delayed. The production build marks `/dashboard` as dynamically rendered.
 - Stage 10 streams the dashboard overview using component-level Suspense fallbacks for its cards, revenue chart, and latest invoices. The page-level `loading.tsx` and dashboard page live in a route group so invoices and customers don't inherit the dashboard loading skeleton. All four route tests and the production build passed; the live stream check confirmed the fallback appears before the slow revenue request completes.
+- Stage 11 uses URL search parameters to keep invoice search and pagination shareable and bookmarkable. The client search input uses Next.js navigation hooks and a 300 ms debounce, while the server page reads the search parameters and calls the existing filtered-invoice and page-count database queries. The table remains a server component and streams behind `InvoicesTableSkeleton`. Tests cover the invoices page, query filtering, and pagination links retaining the active search query.
 - Pushed the initial project to GitHub in commit `4bed49a`.
 - Add short notes here as each stage is completed, including what I learned and any problems I solved.
 

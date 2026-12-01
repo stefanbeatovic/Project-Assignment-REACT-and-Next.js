@@ -23,7 +23,14 @@ const routes = [
   },
   {
     path: '/dashboard/invoices',
-    heading: 'Invoices Page',
+    heading: 'Invoices',
+    expectedContent: [
+      'Search invoices...',
+      'id="search"',
+      'Create Invoice',
+      'Customer',
+      'Email',
+    ],
     activeNavigationHref: '/dashboard/invoices',
   },
   {
@@ -103,3 +110,29 @@ for (const route of routes) {
     }
   });
 }
+
+test('invoice search filters rows and keeps the query in the search field', async () => {
+  const response = await fetch(
+    `${baseUrl}/dashboard/invoices?query=${encodeURIComponent('Lee Robinson')}`,
+  );
+  const page = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.ok(page.includes('value="Lee Robinson"'));
+  assert.ok(page.includes('Lee Robinson'));
+  assert.ok(!page.includes('Evil Rabbit'));
+});
+
+test('invoice pagination keeps the search query in page links', async () => {
+  const response = await fetch(
+    `${baseUrl}/dashboard/invoices?query=paid&page=2`,
+  );
+  const page = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.ok(page.includes('value="paid"'));
+  assert.ok(
+    page.includes('href="/dashboard/invoices?query=paid&amp;page=1"'),
+    'Pagination should preserve the search query when changing pages',
+  );
+});

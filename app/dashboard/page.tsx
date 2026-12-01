@@ -1,3 +1,4 @@
+import { connection } from 'next/server';
 import {
   fetchCardData,
   fetchLatestInvoices,
@@ -9,6 +10,8 @@ import LatestInvoices from '@/app/ui/dashboard/latest-invoices';
 import RevenueChart from '@/app/ui/dashboard/revenue-chart';
 
 export default async function DashboardPage() {
+  await connection();
+
   const revenue = await fetchRevenue();
   const latestInvoices = await fetchLatestInvoices();
   const {

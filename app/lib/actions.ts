@@ -9,24 +9,45 @@ const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
 const FormSchema = z.object({
   id: z.string().uuid(),
-  customerId: z.string().uuid(),
+  customerId: z
+    .string({ invalid_type_error: 'Please select a customer.' })
+    .uuid('Please select a customer.'),
   amount: z
     .string()
-    .regex(/^\d+(\.\d{1,2})?$/, 'Enter an amount with up to two decimals.')
+    .regex(
+      /^\d+(\.\d{1,2})?$/,
+      'Enter an amount greater than $0 with up to two decimals.',
+    )
     .transform(Number)
-    .pipe(z.number().min(0.01).finite())
+    .pipe(
+      z
+        .number()
+        .min(0.01, 'Please enter an amount greater than $0.')
+        .finite(),
+    )
     .refine((amount) => Number.isSafeInteger(Math.round(amount * 100)), {
       message: 'Amount is too large.',
     }),
-  status: z.enum(['pending', 'paid']),
+  status: z.enum(['pending', 'paid'], {
+    invalid_type_error: 'Please select an invoice status.',
+  }),
   date: z.string(),
 });
 
 const InvoiceInput = FormSchema.omit({ id: true, date: true });
 const InvoiceId = z.string().uuid();
 
-function getInvoiceInput(formData: FormData) {
-  return InvoiceInput.parse({
+export type State = {
+  errors?: {
+    customerId?: string[];
+    amount?: string[];
+    status?: string[];
+  };
+  message?: string | null;
+};
+
+function validateInvoiceInput(formData: FormData) {
+  return InvoiceInput.safeParse({
     customerId: formData.get('customerId'),
     amount: formData.get('amount'),
     status: formData.get('status'),
@@ -38,8 +59,17 @@ function revalidateInvoicePages() {
   revalidatePath('/dashboard');
 }
 
-export async function createInvoice(formData: FormData) {
-  const { customerId, amount, status } = getInvoiceInput(formData);
+export async function createInvoice(_previousState: State, formData: FormData) {
+  const validatedFields = validateInvoiceInput(formData);
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Missing Fields. Failed to Create Invoice.',
+    };
+  }
+
+  const { customerId, amount, status } = validatedFields.data;
   const amountInCents = Math.round(amount * 100);
   const date = new Date().toISOString().slice(0, 10);
 
@@ -50,16 +80,29 @@ export async function createInvoice(formData: FormData) {
     `;
   } catch (error) {
     console.error('Database Error:', error);
-    throw new Error('Failed to create invoice.');
+    return { message: 'Database Error: Failed to Create Invoice.' };
   }
 
   revalidateInvoicePages();
   redirect('/dashboard/invoices');
 }
 
-export async function updateInvoice(id: string, formData: FormData) {
+export async function updateInvoice(
+  id: string,
+  _previousState: State,
+  formData: FormData,
+) {
   const invoiceId = InvoiceId.parse(id);
-  const { customerId, amount, status } = getInvoiceInput(formData);
+  const validatedFields = validateInvoiceInput(formData);
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Missing Fields. Failed to Update Invoice.',
+    };
+  }
+
+  const { customerId, amount, status } = validatedFields.data;
   const amountInCents = Math.round(amount * 100);
   let invoiceWasUpdated = false;
 
@@ -73,7 +116,7 @@ export async function updateInvoice(id: string, formData: FormData) {
     invoiceWasUpdated = updatedInvoices.length > 0;
   } catch (error) {
     console.error('Database Error:', error);
-    throw new Error('Failed to update invoice.');
+    return { message: 'Database Error: Failed to Update Invoice.' };
   }
 
   if (!invoiceWasUpdated) {

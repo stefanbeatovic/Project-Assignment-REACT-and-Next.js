@@ -140,6 +140,46 @@ test('existing invoices link to pre-populated edit forms', async () => {
   assert.ok(editPage.includes('name="amount"'));
 });
 
+test('create and edit forms associate their validation messages with controls', async () => {
+  const createResponse = await fetch(`${baseUrl}/dashboard/invoices/create`);
+  const createPage = await createResponse.text();
+  const invoicesResponse = await fetch(`${baseUrl}/dashboard/invoices`);
+  const invoicesPage = await invoicesResponse.text();
+  const editLink = invoicesPage.match(
+    /href="(\/dashboard\/invoices\/[0-9a-f-]+\/edit)"/i,
+  );
+
+  assert.equal(createResponse.status, 200);
+  assert.ok(editLink, 'Invoice table should contain an edit link');
+
+  const editResponse = await fetch(`${baseUrl}${editLink[1]}`);
+  const editPage = await editResponse.text();
+
+  assert.equal(editResponse.status, 200);
+
+  for (const page of [createPage, editPage]) {
+    for (const field of ['customer', 'amount', 'status']) {
+      assert.ok(
+        page.includes(`aria-describedby="${field}-error"`),
+        `Missing error description for ${field}`,
+      );
+      assert.ok(
+        page.includes(
+          `id="${field}-error" aria-live="polite" aria-atomic="true"`,
+        ),
+        `Missing live validation message for ${field}`,
+      );
+    }
+
+    assert.equal(
+      (page.match(/aria-describedby="status-error"/g) ?? []).length,
+      2,
+      'Both status options should describe the status error',
+    );
+    assert.ok(page.includes('id="form-message" aria-live="polite"'));
+  }
+});
+
 test('a missing invoice edit route returns 404', async () => {
   const response = await fetch(
     `${baseUrl}/dashboard/invoices/00000000-0000-4000-8000-000000000000/edit`,

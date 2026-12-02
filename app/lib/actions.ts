@@ -43,10 +43,15 @@ export async function createInvoice(formData: FormData) {
   const amountInCents = Math.round(amount * 100);
   const date = new Date().toISOString().slice(0, 10);
 
-  await sql`
-    INSERT INTO invoices (customer_id, amount, status, date)
-    VALUES (${customerId}, ${amountInCents}, ${status}, ${date})
-  `;
+  try {
+    await sql`
+      INSERT INTO invoices (customer_id, amount, status, date)
+      VALUES (${customerId}, ${amountInCents}, ${status}, ${date})
+    `;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to create invoice.');
+  }
 
   revalidateInvoicePages();
   redirect('/dashboard/invoices');
@@ -56,15 +61,22 @@ export async function updateInvoice(id: string, formData: FormData) {
   const invoiceId = InvoiceId.parse(id);
   const { customerId, amount, status } = getInvoiceInput(formData);
   const amountInCents = Math.round(amount * 100);
+  let invoiceWasUpdated = false;
 
-  const updatedInvoices = await sql`
-    UPDATE invoices
-    SET customer_id = ${customerId}, amount = ${amountInCents}, status = ${status}
-    WHERE id = ${invoiceId}
-    RETURNING id
-  `;
+  try {
+    const updatedInvoices = await sql`
+      UPDATE invoices
+      SET customer_id = ${customerId}, amount = ${amountInCents}, status = ${status}
+      WHERE id = ${invoiceId}
+      RETURNING id
+    `;
+    invoiceWasUpdated = updatedInvoices.length > 0;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to update invoice.');
+  }
 
-  if (updatedInvoices.length === 0) {
+  if (!invoiceWasUpdated) {
     throw new Error('Invoice not found.');
   }
 
@@ -74,13 +86,21 @@ export async function updateInvoice(id: string, formData: FormData) {
 
 export async function deleteInvoice(id: string) {
   const invoiceId = InvoiceId.parse(id);
-  const deletedInvoices = await sql`
-    DELETE FROM invoices
-    WHERE id = ${invoiceId}
-    RETURNING id
-  `;
+  let invoiceWasDeleted = false;
 
-  if (deletedInvoices.length === 0) {
+  try {
+    const deletedInvoices = await sql`
+      DELETE FROM invoices
+      WHERE id = ${invoiceId}
+      RETURNING id
+    `;
+    invoiceWasDeleted = deletedInvoices.length > 0;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to delete invoice.');
+  }
+
+  if (!invoiceWasDeleted) {
     throw new Error('Invoice not found.');
   }
 

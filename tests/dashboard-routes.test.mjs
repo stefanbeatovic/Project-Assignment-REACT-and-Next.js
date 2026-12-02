@@ -144,8 +144,11 @@ test('a missing invoice edit route returns 404', async () => {
   const response = await fetch(
     `${baseUrl}/dashboard/invoices/00000000-0000-4000-8000-000000000000/edit`,
   );
+  const page = await response.text();
 
   assert.equal(response.status, 404);
+  assert.ok(page.includes('Could not find the requested invoice.'));
+  assert.ok(page.includes('Go Back'));
 });
 
 test('invoice search filters rows and keeps the query in the search field', async () => {

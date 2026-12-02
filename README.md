@@ -32,7 +32,7 @@ We will do one stage at a time, explain and test the work, and update this READM
 10. [x] Streaming.
 11. [x] Adding Search and Pagination.
 12. [x] Mutating Data.
-13. [ ] Handling Errors.
+13. [x] Handling Errors.
 14. [ ] Improving Accessibility.
 15. [ ] Adding Authentication.
 16. [ ] Adding Metadata.
@@ -60,6 +60,8 @@ Stage 10 is complete. The dashboard overview now streams its cards, revenue char
 Stage 11 is complete. The invoices page now reads search and page values from URL search parameters, filters invoice rows through the existing PostgreSQL query, and paginates six results at a time. Search updates are debounced and reset pagination to page 1; pagination links preserve the search query. The invoice table streams behind its existing skeleton, and route tests cover filtering and query-preserving page links.
 
 Stage 12 is complete. Invoice creation, editing, and deletion now use React Server Actions with Zod validation and parameterized PostgreSQL queries. The create and edit routes reuse the existing forms and breadcrumbs; successful mutations refresh the invoice list and dashboard overview, and missing edit/delete records are surfaced explicitly. A temporary invoice was created, edited, and deleted in the browser to verify the full flow, then removed from the database.
+
+Stage 13 is complete. Database failures in invoice Server Actions are logged and surfaced as safe errors, and the invoice route has a retryable error boundary. Missing invoices display a dedicated 404 page instead of the generic error UI. All nine route tests and the production build passed; a browser check confirmed a rejected invoice action shows the safe retry UI without writing data.
 
 ## Final submission tasks
 
@@ -107,6 +109,7 @@ The assignment page lists the deadline as **December 9 at 11:59 PM**. It says la
 - Stage 10 streams the dashboard overview using component-level Suspense fallbacks for its cards, revenue chart, and latest invoices. The page-level `loading.tsx` and dashboard page live in a route group so invoices and customers don't inherit the dashboard loading skeleton. All four route tests and the production build passed; the live stream check confirmed the fallback appears before the slow revenue request completes.
 - Stage 11 uses URL search parameters to keep invoice search and pagination shareable and bookmarkable. The client search input uses Next.js navigation hooks and a 300 ms debounce, while the server page reads the search parameters and calls the existing filtered-invoice and page-count database queries. The table remains a server component and streams behind `InvoicesTableSkeleton`. Tests cover the invoices page, query filtering, and pagination links retaining the active search query.
 - Stage 12 uses Server Actions to create, update, and delete invoices in PostgreSQL. Zod validates customer IDs, statuses, and amounts; amounts are stored in cents, and parameterized queries avoid building SQL from user input. Successful writes revalidate the invoice list and dashboard totals/latest invoices; the existing forms and breadcrumb components are reused. The route tests verify the create form and that existing invoices open pre-populated edit forms, while a missing invoice route returns 404. A browser check exercised the complete create/edit/delete flow with a temporary invoice and confirmed it was removed afterward.
+- Stage 13 catches database failures from invoice mutations, logs the underlying error on the server, and throws a safe message for the invoice route error boundary. The boundary offers a retry action, while an unknown invoice ID renders a dedicated 404 page with a link back to the invoice list. All nine route tests and the production build passed; a browser check confirmed the retry UI appears after a rejected invoice action without writing data.
 - Pushed the initial project to GitHub in commit `4bed49a`.
 - Add short notes here as each stage is completed, including what I learned and any problems I solved.
 

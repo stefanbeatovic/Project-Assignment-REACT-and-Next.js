@@ -6,9 +6,9 @@ This project follows the [Next.js Dashboard App course](https://nextjs.org/learn
 
 Build a simplified financial dashboard using the ACME Next.js project template. The finished application should include:
 
-- [ ] A public home page.
-- [ ] A login page.
-- [ ] Dashboard pages protected by authentication.
+- [x] A public home page.
+- [x] A login page.
+- [x] Dashboard pages protected by authentication.
 - [x] The ability to add, edit, and delete invoices.
 - [ ] A database connected to the application.
 - [ ] Application logic and data so the demo website works, not just a static design.
@@ -34,7 +34,7 @@ We will do one stage at a time, explain and test the work, and update this READM
 12. [x] Mutating Data.
 13. [x] Handling Errors.
 14. [x] Improving Accessibility.
-15. [ ] Adding Authentication.
+15. [x] Adding Authentication.
 16. [ ] Adding Metadata.
 
 Stage 1 is complete in commit `4bed49a`. The app has already been scaffolded and run, so Stage 2 built on that setup by exploring the starter structure and data instead of creating the app again.
@@ -64,6 +64,17 @@ Stage 12 is complete. Invoice creation, editing, and deletion now use React Serv
 Stage 13 is complete. Database failures in invoice Server Actions are logged and surfaced as safe errors, and the invoice route has a retryable error boundary. Missing invoices display a dedicated 404 page instead of the generic error UI. All nine route tests and the production build passed; a browser check confirmed a rejected invoice action shows the safe retry UI without writing data.
 
 Stage 14 is complete. Invoice creation and editing now return server-side Zod validation errors through React's `useActionState`. Field errors are announced through live regions and associated with their controls using ARIA descriptions and invalid states. All ten route tests and the production build passed, and browser checks confirmed invalid create and edit submissions show accessible errors without changing invoice data. The tutorial's optional ESLint accessibility setup was skipped to avoid refreshing the existing dependency versions.
+
+Stage 15 is complete. Auth.js Credentials authentication now checks submitted credentials against the existing PostgreSQL users table, validates them with Zod, and compares passwords with bcrypt. Dashboard routes redirect unauthenticated visitors to `/login`; the public home page remains accessible, and signed-in users are redirected from the login page to the dashboard. The SideNav sign-out button now clears the session and returns to the home page. All 13 route tests and the production build passed. Browser checks verified a successful login, an invalid-password error, and sign-out. `AUTH_SECRET` is configured only in the ignored local `.env.local` file; no secret is committed.
+
+### Local demo login
+
+Use the seeded sample account to test the app locally:
+
+- Email/username: `user@nextmail.com`
+- Password: `123456`
+
+These are tutorial/demo credentials only. Do not use them in production or on a publicly accessible deployment.
 
 ## Final submission tasks
 
@@ -113,6 +124,7 @@ The assignment page lists the deadline as **December 9 at 11:59 PM**. It says la
 - Stage 12 uses Server Actions to create, update, and delete invoices in PostgreSQL. Zod validates customer IDs, statuses, and amounts; amounts are stored in cents, and parameterized queries avoid building SQL from user input. Successful writes revalidate the invoice list and dashboard totals/latest invoices; the existing forms and breadcrumb components are reused. The route tests verify the create form and that existing invoices open pre-populated edit forms, while a missing invoice route returns 404. A browser check exercised the complete create/edit/delete flow with a temporary invoice and confirmed it was removed afterward.
 - Stage 13 catches database failures from invoice mutations, logs the underlying error on the server, and throws a safe message for the invoice route error boundary. The boundary offers a retry action, while an unknown invoice ID renders a dedicated 404 page with a link back to the invoice list. All nine route tests and the production build passed; a browser check confirmed the retry UI appears after a rejected invoice action without writing data.
 - Stage 14 uses `useActionState` with server-side Zod `safeParse` validation for both create and edit forms. Field errors are linked to inputs with `aria-describedby`, reflected with `aria-invalid`, and announced via `aria-live`; database failures return a safe form-level message while still being logged server-side. The optional `eslint-plugin-jsx-a11y` setup was not added, keeping the existing dependency versions intact. All ten route tests and the production build passed, and browser checks confirmed invalid submissions show the field errors without changing database records.
+- Stage 15 uses Auth.js with a Credentials provider, Zod input checks, bcrypt password comparison, and the existing PostgreSQL `users` table. An Edge-safe authorization config protects `/dashboard` and its descendants while leaving `/` public. The login form reports failed credentials accessibly, and the SideNav sign-out action returns users to the public home page. Route tests cover login/home availability, authenticated dashboard pages, and both redirect cases; browser checks verified successful and unsuccessful login plus sign-out. The local `AUTH_SECRET` is kept out of source control.
 - Pushed the initial project to GitHub in commit `4bed49a`.
 - Add short notes here as each stage is completed, including what I learned and any problems I solved.
 

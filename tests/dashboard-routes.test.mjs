@@ -1,13 +1,21 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { after, before, test } from 'node:test';
+import { encode } from 'next-auth/jwt';
 
 const baseUrl = 'http://localhost:3100';
 const routes = [
   { path: '/', heading: 'Welcome to Acme.' },
   {
+    path: '/login',
+    heading: 'Please log in to continue.',
+    expectedContent: ['name="email"', 'name="password"'],
+  },
+  {
     path: '/dashboard',
+    authenticated: true,
     heading: 'Dashboard',
     expectedContent: [
       'Collected',
@@ -23,6 +31,7 @@ const routes = [
   },
   {
     path: '/dashboard/invoices',
+    authenticated: true,
     heading: 'Invoices',
     expectedContent: [
       'Search invoices...',
@@ -35,6 +44,7 @@ const routes = [
   },
   {
     path: '/dashboard/invoices/create',
+    authenticated: true,
     heading: 'Create Invoice',
     expectedContent: [
       'Choose customer',
@@ -44,18 +54,49 @@ const routes = [
   },
   {
     path: '/dashboard/customers',
+    authenticated: true,
     heading: 'Customers Page',
     activeNavigationHref: '/dashboard/customers',
   },
 ];
 
 let devServer;
+let sessionCookie;
+
+async function authenticatedFetch(path, options = {}) {
+  return fetch(`${baseUrl}${path}`, {
+    ...options,
+    headers: {
+      ...options.headers,
+      cookie: sessionCookie,
+    },
+  });
+}
 
 before(async () => {
+  const authSecret = randomBytes(32).toString('base64url');
+
+  const sessionToken = await encode({
+    token: {
+      sub: '410544b2-4001-4271-9855-fec4b6a6442a',
+      name: 'User',
+      email: 'user@nextmail.com',
+    },
+    secret: authSecret,
+    salt: 'authjs.session-token',
+  });
+  sessionCookie = `authjs.session-token=${sessionToken}`;
+
   devServer = spawn(
     'pnpm',
     ['exec', 'next', 'dev', '--turbopack', '--port', '3100'],
-    { stdio: 'ignore' },
+    {
+      stdio: 'ignore',
+      env: {
+        ...process.env,
+        AUTH_SECRET: authSecret,
+      },
+    },
   );
 
   const readyBy = Date.now() + 60_000;
@@ -91,7 +132,9 @@ after(async () => {
 
 for (const route of routes) {
   test(`${route.path} responds with its page`, async () => {
-    const response = await fetch(`${baseUrl}${route.path}`);
+    const response = route.authenticated
+      ? await authenticatedFetch(route.path)
+      : await fetch(`${baseUrl}${route.path}`);
     const page = await response.text();
 
     assert.equal(response.status, 200);
@@ -120,8 +163,34 @@ for (const route of routes) {
   });
 }
 
+test('unauthenticated dashboard requests redirect to the login page', async () => {
+  const response = await fetch(`${baseUrl}/dashboard/invoices`, {
+    redirect: 'manual',
+  });
+  const location = response.headers.get('location');
+
+  assert.ok(response.status >= 300 && response.status < 400);
+  assert.ok(location, 'The dashboard redirect should include a login URL');
+
+  const loginUrl = new URL(location, baseUrl);
+  assert.equal(loginUrl.pathname, '/login');
+  assert.equal(
+    loginUrl.searchParams.get('callbackUrl'),
+    `${baseUrl}/dashboard/invoices`,
+  );
+});
+
+test('authenticated users are redirected away from the login page', async () => {
+  const response = await authenticatedFetch('/login', { redirect: 'manual' });
+  const location = response.headers.get('location');
+
+  assert.ok(response.status >= 300 && response.status < 400);
+  assert.ok(location, 'The login redirect should include the dashboard URL');
+  assert.equal(new URL(location, baseUrl).pathname, '/dashboard');
+});
+
 test('existing invoices link to pre-populated edit forms', async () => {
-  const invoicesResponse = await fetch(`${baseUrl}/dashboard/invoices`);
+  const invoicesResponse = await authenticatedFetch('/dashboard/invoices');
   const invoicesPage = await invoicesResponse.text();
   const editLink = invoicesPage.match(
     /href="(\/dashboard\/invoices\/[0-9a-f-]+\/edit)"/i,
@@ -130,7 +199,7 @@ test('existing invoices link to pre-populated edit forms', async () => {
   assert.equal(invoicesResponse.status, 200);
   assert.ok(editLink, 'Invoice table should contain an edit link');
 
-  const editResponse = await fetch(`${baseUrl}${editLink[1]}`);
+  const editResponse = await authenticatedFetch(editLink[1]);
   const editPage = await editResponse.text();
 
   assert.equal(editResponse.status, 200);
@@ -141,9 +210,9 @@ test('existing invoices link to pre-populated edit forms', async () => {
 });
 
 test('create and edit forms associate their validation messages with controls', async () => {
-  const createResponse = await fetch(`${baseUrl}/dashboard/invoices/create`);
+  const createResponse = await authenticatedFetch('/dashboard/invoices/create');
   const createPage = await createResponse.text();
-  const invoicesResponse = await fetch(`${baseUrl}/dashboard/invoices`);
+  const invoicesResponse = await authenticatedFetch('/dashboard/invoices');
   const invoicesPage = await invoicesResponse.text();
   const editLink = invoicesPage.match(
     /href="(\/dashboard\/invoices\/[0-9a-f-]+\/edit)"/i,
@@ -152,7 +221,7 @@ test('create and edit forms associate their validation messages with controls', 
   assert.equal(createResponse.status, 200);
   assert.ok(editLink, 'Invoice table should contain an edit link');
 
-  const editResponse = await fetch(`${baseUrl}${editLink[1]}`);
+  const editResponse = await authenticatedFetch(editLink[1]);
   const editPage = await editResponse.text();
 
   assert.equal(editResponse.status, 200);
@@ -181,8 +250,8 @@ test('create and edit forms associate their validation messages with controls', 
 });
 
 test('a missing invoice edit route returns 404', async () => {
-  const response = await fetch(
-    `${baseUrl}/dashboard/invoices/00000000-0000-4000-8000-000000000000/edit`,
+  const response = await authenticatedFetch(
+    '/dashboard/invoices/00000000-0000-4000-8000-000000000000/edit',
   );
   const page = await response.text();
 
@@ -192,8 +261,8 @@ test('a missing invoice edit route returns 404', async () => {
 });
 
 test('invoice search filters rows and keeps the query in the search field', async () => {
-  const response = await fetch(
-    `${baseUrl}/dashboard/invoices?query=${encodeURIComponent('Lee Robinson')}`,
+  const response = await authenticatedFetch(
+    `/dashboard/invoices?query=${encodeURIComponent('Lee Robinson')}`,
   );
   const page = await response.text();
 
@@ -204,9 +273,7 @@ test('invoice search filters rows and keeps the query in the search field', asyn
 });
 
 test('invoice pagination keeps the search query in page links', async () => {
-  const response = await fetch(
-    `${baseUrl}/dashboard/invoices?query=paid&page=2`,
-  );
+  const response = await authenticatedFetch('/dashboard/invoices?query=paid&page=2');
   const page = await response.text();
 
   assert.equal(response.status, 200);

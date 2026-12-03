@@ -6,17 +6,25 @@ import { after, before, test } from 'node:test';
 import { encode } from 'next-auth/jwt';
 
 const baseUrl = 'http://localhost:3100';
+const metaDescription =
+  'Manage customers, invoices, and revenue in the Acme financial dashboard.';
 const routes = [
-  { path: '/', heading: 'Welcome to Acme.' },
+  {
+    path: '/',
+    heading: 'Welcome to Acme.',
+    pageTitle: 'Acme Dashboard',
+  },
   {
     path: '/login',
     heading: 'Please log in to continue.',
+    pageTitle: 'Log in | Acme Dashboard',
     expectedContent: ['name="email"', 'name="password"'],
   },
   {
     path: '/dashboard',
     authenticated: true,
     heading: 'Dashboard',
+    pageTitle: 'Dashboard | Acme Dashboard',
     expectedContent: [
       'Collected',
       'Pending',
@@ -33,6 +41,7 @@ const routes = [
     path: '/dashboard/invoices',
     authenticated: true,
     heading: 'Invoices',
+    pageTitle: 'Invoices | Acme Dashboard',
     expectedContent: [
       'Search invoices...',
       'id="search"',
@@ -46,6 +55,7 @@ const routes = [
     path: '/dashboard/invoices/create',
     authenticated: true,
     heading: 'Create Invoice',
+    pageTitle: 'Create Invoice | Acme Dashboard',
     expectedContent: [
       'Choose customer',
       'Enter USD amount',
@@ -56,6 +66,7 @@ const routes = [
     path: '/dashboard/customers',
     authenticated: true,
     heading: 'Customers Page',
+    pageTitle: 'Customers | Acme Dashboard',
     activeNavigationHref: '/dashboard/customers',
   },
 ];
@@ -95,6 +106,7 @@ before(async () => {
       env: {
         ...process.env,
         AUTH_SECRET: authSecret,
+        NEXT_PUBLIC_SITE_URL: baseUrl,
       },
     },
   );
@@ -139,6 +151,14 @@ for (const route of routes) {
 
     assert.equal(response.status, 200);
     assert.ok(page.includes(route.heading), `Missing heading: ${route.heading}`);
+    assert.ok(
+      page.includes(`<title>${route.pageTitle}</title>`),
+      `Missing page title: ${route.pageTitle}`,
+    );
+    assert.ok(
+      page.includes(`<meta name="description" content="${metaDescription}"`),
+      'Missing shared page description',
+    );
 
     for (const content of route.expectedContent ?? []) {
       assert.ok(page.includes(content), `Missing dashboard content: ${content}`);
@@ -189,6 +209,32 @@ test('authenticated users are redirected away from the login page', async () => 
   assert.equal(new URL(location, baseUrl).pathname, '/dashboard');
 });
 
+test('favicon and Open Graph image metadata assets are available', async () => {
+  const homeResponse = await fetch(`${baseUrl}/`);
+  const homePage = await homeResponse.text();
+
+  assert.ok(
+    homePage.includes('rel="icon"'),
+    'Favicon metadata is missing',
+  );
+  assert.ok(
+    homePage.includes('property="og:image"'),
+    'Open Graph image metadata is missing',
+  );
+  assert.ok(homePage.includes(`${baseUrl}/opengraph-image.png`));
+
+  for (const assetPath of ['/favicon.ico', '/opengraph-image.png']) {
+    const response = await fetch(`${baseUrl}${assetPath}`);
+
+    assert.equal(response.status, 200, `${assetPath} should be available`);
+    assert.match(
+      response.headers.get('content-type') ?? '',
+      /^image\//,
+      `${assetPath} should be served as an image`,
+    );
+  }
+});
+
 test('existing invoices link to pre-populated edit forms', async () => {
   const invoicesResponse = await authenticatedFetch('/dashboard/invoices');
   const invoicesPage = await invoicesResponse.text();
@@ -204,6 +250,9 @@ test('existing invoices link to pre-populated edit forms', async () => {
 
   assert.equal(editResponse.status, 200);
   assert.ok(editPage.includes('Edit Invoice'));
+  assert.ok(
+    editPage.includes('<title>Edit Invoice | Acme Dashboard</title>'),
+  );
   assert.ok(editPage.includes('Choose customer'));
   assert.ok(editPage.includes('name="customerId"'));
   assert.ok(editPage.includes('name="amount"'));

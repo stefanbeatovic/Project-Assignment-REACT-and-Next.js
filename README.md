@@ -10,11 +10,70 @@ Build a simplified financial dashboard using the ACME Next.js project template. 
 - [x] A login page.
 - [x] Dashboard pages protected by authentication.
 - [x] The ability to add, edit, and delete invoices.
-- [ ] A database connected to the application.
-- [ ] Application logic and data so the demo website works, not just a static design.
+- [x] A database connected to the application.
+- [x] Application logic and data so the demo website works, not just a static design.
 - [ ] A deployed website that is ready to share.
 
 The assignment also asks us to use the pre-styled components and follow Next.js conventions and patterns.
+
+## Run the app locally
+
+### What you need
+
+- Node.js 20.9 or newer.
+- pnpm. If it is not installed, install Node.js first, then run `npm install --global pnpm`.
+- A PostgreSQL database connection. This project uses the Supabase database set up in Stage 7.
+
+### First-time setup
+
+1. Open a terminal in this project folder, the one containing `package.json`.
+2. Install the project packages:
+
+   ```sh
+   pnpm install
+   ```
+
+3. Create your local environment file:
+
+   macOS/Linux:
+
+   ```sh
+   cp .env.example .env.local
+   ```
+
+   Windows PowerShell:
+
+   ```powershell
+   Copy-Item .env.example .env.local
+   ```
+
+4. Open `.env.local` in a text editor and set:
+   - `POSTGRES_URL` to your PostgreSQL connection string from Supabase. The dashboard needs this database and its seeded sample data.
+   - `AUTH_SECRET` to a new random value. You can generate one by running `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"` in a terminal and copying its output.
+   - Leave `AUTH_URL` and `NEXT_PUBLIC_SITE_URL` at their local defaults unless you changed the port.
+
+   Keep `.env.local` private; never commit or share its contents.
+
+### Start the app
+
+From the project folder, run:
+
+```sh
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser. If port 3000 is already in use, Next.js will print the alternate local URL in the terminal. Use the [demo login](#local-demo-login) to sign in and open the dashboard.
+
+To stop the development server, return to the terminal and press **Ctrl+C**.
+
+### Run the checks
+
+With the database connection set up, you can run the test suite and production build:
+
+```sh
+pnpm test
+pnpm build
+```
 
 ## Project stages
 
@@ -35,7 +94,7 @@ We will do one stage at a time, explain and test the work, and update this READM
 13. [x] Handling Errors.
 14. [x] Improving Accessibility.
 15. [x] Adding Authentication.
-16. [ ] Adding Metadata.
+16. [x] Adding Metadata.
 
 Stage 1 is complete in commit `4bed49a`. The app has already been scaffolded and run, so Stage 2 built on that setup by exploring the starter structure and data instead of creating the app again.
 
@@ -76,11 +135,22 @@ Use the seeded sample account to test the app locally:
 
 These are tutorial/demo credentials only. Do not use them in production or on a publicly accessible deployment.
 
+Stage 16 is complete. The root layout now provides a shared title template and page description, and each application page has a route-specific title. The favicon and Open Graph image use Next.js file-based metadata conventions from the `app/` directory. `NEXT_PUBLIC_SITE_URL` configures the Open Graph base URL and defaults to `http://localhost:3000`; set it to the deployed app's origin before publishing. All 14 route tests and the production build passed.
+
 ## Final submission tasks
 
-- [ ] Test the completed application.
-- [ ] Deploy the application.
+- [x] Test the completed application.
+- [ ] Deploy the application on Render and replace the URL placeholder below.
 - [ ] Complete the project report and record the demo video.
+
+## Planned deployment
+
+Yes, Render supports Next.js applications. This project needs a Render **Web Service**, not a Static Site, because it uses server-side rendering, authentication, Server Actions, and a database connection. See Render's [Next.js deployment guide](https://render.com/docs/deploy-nextjs-app).
+
+- **Render URL:** `https://your-service-name.onrender.com` *(replace this placeholder after deployment)*
+- **Build:** install dependencies with pnpm, then run `pnpm build`.
+- **Start:** `pnpm start`.
+- **Environment variables:** configure `POSTGRES_URL`, `AUTH_SECRET`, `AUTH_URL`, and `NEXT_PUBLIC_SITE_URL` in the Render service settings. Use the deployed service URL for `AUTH_URL` and `NEXT_PUBLIC_SITE_URL`.
 
 ## What to submit
 
@@ -125,6 +195,7 @@ The assignment page lists the deadline as **December 9 at 11:59 PM**. It says la
 - Stage 13 catches database failures from invoice mutations, logs the underlying error on the server, and throws a safe message for the invoice route error boundary. The boundary offers a retry action, while an unknown invoice ID renders a dedicated 404 page with a link back to the invoice list. All nine route tests and the production build passed; a browser check confirmed the retry UI appears after a rejected invoice action without writing data.
 - Stage 14 uses `useActionState` with server-side Zod `safeParse` validation for both create and edit forms. Field errors are linked to inputs with `aria-describedby`, reflected with `aria-invalid`, and announced via `aria-live`; database failures return a safe form-level message while still being logged server-side. The optional `eslint-plugin-jsx-a11y` setup was not added, keeping the existing dependency versions intact. All ten route tests and the production build passed, and browser checks confirmed invalid submissions show the field errors without changing database records.
 - Stage 15 uses Auth.js with a Credentials provider, Zod input checks, bcrypt password comparison, and the existing PostgreSQL `users` table. An Edge-safe authorization config protects `/dashboard` and its descendants while leaving `/` public. The login form reports failed credentials accessibly, and the SideNav sign-out action returns users to the public home page. Route tests cover login/home availability, authenticated dashboard pages, and both redirect cases; browser checks verified successful and unsuccessful login plus sign-out. The local `AUTH_SECRET` is kept out of source control.
+- Stage 16 adds a shared title template and description in the root layout, with specific titles for login, dashboard, invoice, and customer pages. The existing favicon and Open Graph image were moved into `app/` so Next.js includes them in generated metadata. `NEXT_PUBLIC_SITE_URL` controls the metadata base; it defaults to localhost for development and should be set to the deployed origin before launch. The route suite checks page titles, descriptions, metadata tags, and image endpoints.
 - Pushed the initial project to GitHub in commit `4bed49a`.
 - Add short notes here as each stage is completed, including what I learned and any problems I solved.
 

@@ -46,8 +46,34 @@ A full-stack financial dashboard built with the Next.js Dashboard App course sta
 ### Requirements
 
 - Node.js 20.9 or newer.
-- pnpm.
-- A PostgreSQL connection for the dashboard's sample data.
+- pnpm package manager.
+- A PostgreSQL database set up with the tables and sample data used by the dashboard.
+
+### Install pnpm
+
+If pnpm is not installed, open a terminal and run:
+
+```sh
+npm install --global pnpm
+```
+
+Check that it is available:
+
+```sh
+pnpm --version
+```
+
+### Set up the database
+
+The app expects an existing PostgreSQL database with the `users`, `customers`, `invoices`, and `revenue` tables and sample data. Creating `.env.local` does not create these tables or fill them with data.
+
+For a new local database:
+
+1. Create your own PostgreSQL database, for example with Supabase.
+2. Follow the [Next.js course database setup](https://nextjs.org/learn/dashboard-app/setting-up-your-database#create-a-postgres-database) to create and seed the tables with sample data.
+3. Use that database's connection string as `POSTGRES_URL` in `.env.local`.
+
+Keep the database connection string private. Do not copy credentials from someone else's environment or commit them to the repository. Avoid putting private or real customer data in a public demo.
 
 ### First-time setup
 
@@ -73,7 +99,7 @@ A full-stack financial dashboard built with the Next.js Dashboard App course sta
    ```
 
 4. Open `.env.local` and set:
-   - `POSTGRES_URL` to the PostgreSQL connection string for the sample database.
+   - `POSTGRES_URL` to the connection string for the database set up above.
    - `AUTH_SECRET` to a new random value. Generate one with:
 
      ```sh

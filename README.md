@@ -5,7 +5,7 @@ A full-stack financial dashboard built with the Next.js Dashboard App course sta
 ## Live Demo
 
 - **Deployed application:** [Open the ACME dashboard](https://acme-dashboard-rgjm.onrender.com/)
-- **Demo video:** [Watch the project demo](https://laureauas-my.sharepoint.com/personal/stb00003_laurea_fi/_layouts/15/stream.aspx?uniqueId=3c9476af%2D948d%2D46bf%2Dab31%2Dc04757a05017&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2Ed86a0bae%2D1dc6%2D4686%2Dba07%2D52d859a3cce5)
+- **Demo video:** [Watch the project demo](https://laureauas-my.sharepoint.com/personal/stb00003_laurea_fi/_layouts/15/stream.aspx?uniqueId=3c9476af%2D948d%2D46bf%2Dab31%2Dc04757a05017&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2Ea9779600%2D975d%2D47fa%2Daaea%2D8baa6cf4bfb9)
 - **GitHub repository:** [Project-Assignment-REACT-and-Next.js](https://github.com/stefanbeatovic/Project-Assignment-REACT-and-Next.js)
 
 > The live application uses Render's free plan. It may take around 50 seconds or longer to respond after a period of inactivity.

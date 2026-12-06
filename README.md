@@ -26,7 +26,7 @@ A full-stack financial dashboard built with the Next.js Dashboard App course sta
 - Dashboard overview with revenue, summary cards, and recent invoices.
 - Invoice list with search and pagination.
 - Forms to create and edit invoices, and an option to delete them.
-- Customer list backed by PostgreSQL data.
+- The Customers route is intentionally a simple placeholder. Customer management was not added because the assignment specifically requires invoice management; customer records remain part of the database data used by invoices and the dashboard.
 - Form validation, accessible error messages, and not-found handling.
 - Authentication, protected dashboard routes, and sign-out.
 - Responsive page layouts and page metadata.

@@ -177,3 +177,7 @@ Use the deployed application's URL for `AUTH_URL` and `NEXT_PUBLIC_SITE_URL`. Ne
 - [Next.js Dashboard App course](https://nextjs.org/learn/dashboard-app)
 - [React Foundations course](https://nextjs.org/learn/react-foundations)
 - [Render's Next.js deployment guide](https://render.com/docs/deploy-nextjs-app)
+
+## AI Assistance
+
+GitHub Copilot in VS Code was used as an AI assistant to help understand the assignment and code, review and implement changes, troubleshoot testing and deployment, and prepare project documentation. The student reviewed the suggestions, ran tests and builds, and made the final decisions about the project.

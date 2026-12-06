@@ -5,10 +5,11 @@ A full-stack financial dashboard built with the Next.js Dashboard App course sta
 ## Live Demo
 
 - **Deployed application:** [Open the ACME dashboard](https://acme-dashboard-rgjm.onrender.com/)
-- **Demo video:** _Coming soon — the video link will be added after recording and uploading._
+- **Demo video:** [Watch the project demo](https://laureauas-my.sharepoint.com/personal/stb00003_laurea_fi/_layouts/15/stream.aspx?uniqueId=3c9476af%2D948d%2D46bf%2Dab31%2Dc04757a05017&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2Ed86a0bae%2D1dc6%2D4686%2Dba07%2D52d859a3cce5)
 - **GitHub repository:** [Project-Assignment-REACT-and-Next.js](https://github.com/stefanbeatovic/Project-Assignment-REACT-and-Next.js)
 
 > The live application uses Render's free plan. It may take around 50 seconds or longer to respond after a period of inactivity.
+> The demo video is hosted on SharePoint and may require a Laurea account to view.
 
 ## Assignment Requirements
 
@@ -19,6 +20,7 @@ A full-stack financial dashboard built with the Next.js Dashboard App course sta
 - [x] PostgreSQL database connected to the application.
 - [x] Application logic and data for a working demo website.
 - [x] Deployed website ready to share.
+- [x] Demo video recorded, uploaded, and linked.
 - [x] Use the supplied styled components and follow Next.js conventions.
 
 ## Features
